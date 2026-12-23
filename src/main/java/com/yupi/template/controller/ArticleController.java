@@ -63,17 +63,20 @@ public class ArticleController {
     @Operation(summary = "创建文章任务")
     public BaseResponse<String> createArticle(@RequestBody ArticleCreateRequest request, HttpServletRequest httpServletRequest) {
         ThrowUtils.throwIf(request == null, ErrorCode.PARAMS_ERROR);
-        ThrowUtils.throwIf(request.getTopic() == null || request.getTopic().trim().isEmpty(), 
+        String topic = request.getTopic() == null ? null : request.getTopic().trim();
+        ThrowUtils.throwIf(topic == null || topic.isEmpty(), 
                 ErrorCode.PARAMS_ERROR, "选题不能为空");
+        ThrowUtils.throwIf(topic.length() > 500,
+                ErrorCode.PARAMS_ERROR, "选题长度不能超过 500 个字符");
         // 校验风格参数（允许为空）
         ThrowUtils.throwIf(!ArticleStyleEnum.isValid(request.getStyle()),
                 ErrorCode.PARAMS_ERROR, "无效的文章风格");
 
         User loginUser = userService.getLoginUser(httpServletRequest);
 
-        // 检查并消耗配额 + 创建文章任务（在同一事务中）
-        String taskId = articleService.createArticleTaskWithQuotaCheck(
-                request.getTopic(), 
+        // 创建文章任务
+        String taskId = articleService.createArticleTask(
+                topic, 
                 request.getStyle(), 
                 request.getEnabledImageMethods(),
                 loginUser
@@ -82,7 +85,7 @@ public class ArticleController {
         // 异步执行阶段1：生成标题方案
         articleAsyncService.executePhase1(
                 taskId, 
-                request.getTopic(),
+                topic,
                 request.getStyle()
         );
 

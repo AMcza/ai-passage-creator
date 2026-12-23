@@ -30,13 +30,4 @@ public interface UserConstant {
     String VIP_ROLE = "vip";
     
     // endregion
-
-    //  region 配额
-
-    /**
-     * 普通用户默认配额
-     */
-    int DEFAULT_QUOTA = 5;
-
-    // endregion
 }

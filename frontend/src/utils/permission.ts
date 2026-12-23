@@ -17,13 +17,3 @@ export const isAdmin = (user?: API.LoginUserVO): boolean => {
 export const isVip = (user?: API.LoginUserVO): boolean => {
   return user?.userRole === USER_ROLE_VIP || isAdmin(user)
 }
-
-/**
- * 判断用户是否有配额
- */
-export const hasQuota = (user?: API.LoginUserVO): boolean => {
-  if (isAdmin(user) || isVip(user)) {
-    return true
-  }
-  return (user?.quota ?? 0) > 0
-}

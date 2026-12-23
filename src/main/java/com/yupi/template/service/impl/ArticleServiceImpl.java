@@ -17,13 +17,11 @@ import com.yupi.template.model.enums.ArticleStatusEnum;
 import com.yupi.template.model.vo.ArticleVO;
 import com.yupi.template.service.ArticleAgentService;
 import com.yupi.template.service.ArticleService;
-import com.yupi.template.service.QuotaService;
 import com.yupi.template.utils.GsonUtils;
 import com.google.gson.reflect.TypeToken;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -42,9 +40,6 @@ import static com.yupi.template.constant.UserConstant.VIP_ROLE;
 @Service
 @Slf4j
 public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> implements ArticleService {
-
-    @Resource
-    private QuotaService quotaService;
 
     @Resource
     private ArticleAgentService articleAgentService;
@@ -76,15 +71,6 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
         log.info("文章任务已创建, taskId={}, userId={}, style={}", taskId, loginUser.getId(), style);
         return taskId;
-    }
-
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public String createArticleTaskWithQuotaCheck(String topic, String style, List<String> enabledImageMethods, User loginUser) {
-        // 在同一事务中：先扣配额，再创建任务
-        // 如果任务创建失败，配额会自动回滚
-        quotaService.checkAndConsumeQuota(loginUser);
-        return createArticleTask(topic, style, enabledImageMethods, loginUser);
     }
 
     @Override

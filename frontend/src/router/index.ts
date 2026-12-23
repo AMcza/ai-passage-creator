@@ -52,6 +52,11 @@ const router = createRouter({
       name: '会员购买',
       component: () => import('@/pages/VipPage.vue'),
     },
+    {
+      // 兜底路由：未知地址回到首页，避免只渲染布局、内容区域空白
+      path: '/:pathMatch(.*)*',
+      redirect: '/',
+    },
   ],
 })
 

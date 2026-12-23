@@ -8,7 +8,7 @@
           <span>会员专属</span>
         </div>
         <h1 class="page-title">升级永久会员</h1>
-        <p class="page-subtitle">解锁全部高级功能，无限创作配额，终身有效</p>
+        <p class="page-subtitle">解锁全部高级功能，终身有效</p>
       </div>
 
       <!-- 主内容区：左右布局 -->
@@ -107,7 +107,6 @@ import {
   CrownOutlined,
   SafetyOutlined,
   ThunderboltOutlined,
-  RocketOutlined,
   PictureOutlined,
   AppstoreOutlined,
   EditOutlined,
@@ -129,11 +128,6 @@ const isVip = computed(() => checkIsVip(loginUserStore.loginUser))
 
 // 会员特权列表
 const features = [
-  {
-    icon: RocketOutlined,
-    title: '无限创作配额',
-    desc: '无限次使用文章创作功能，告别配额限制'
-  },
   {
     icon: PictureOutlined,
     title: 'AI 智能生图',
@@ -163,7 +157,6 @@ const features = [
 
 // 价格卡片特性
 const pricingFeatures = [
-  '无限创作配额',
   '全部高级配图功能',
   'AI 大纲智能编辑',
   '优先生成队列',

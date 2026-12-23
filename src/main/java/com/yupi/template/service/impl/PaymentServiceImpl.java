@@ -188,7 +188,7 @@ public class PaymentServiceImpl implements PaymentService {
                                 .setProductData(
                                         SessionCreateParams.LineItem.PriceData.ProductData.builder()
                                                 .setName(productType.getDescription())
-                                                .setDescription("解锁全部高级功能，无限创作配额，终身有效")
+                                                .setDescription("解锁全部高级功能，终身有效")
                                                 .build()
                                 )
                                 .build()
@@ -288,7 +288,6 @@ public class PaymentServiceImpl implements PaymentService {
         updateUser.setId(userId);
         updateUser.setVipTime(null);
         updateUser.setUserRole(UserConstant.DEFAULT_ROLE);
-        updateUser.setQuota(UserConstant.DEFAULT_QUOTA);
         userMapper.update(updateUser);
     }
 }

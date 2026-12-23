@@ -5,7 +5,6 @@ import com.yupi.template.constant.UserConstant;
 import com.yupi.template.mapper.ArticleMapper;
 import com.yupi.template.mapper.UserMapper;
 import com.yupi.template.model.entity.Article;
-import com.yupi.template.model.entity.User;
 import com.yupi.template.model.enums.ArticleStatusEnum;
 import com.yupi.template.model.vo.StatisticsVO;
 import com.yupi.template.service.AgentLogService;
@@ -82,9 +81,6 @@ public class StatisticsServiceImpl implements StatisticsService {
         // VIP 用户数
         Long vipUserCount = countVipUsers();
 
-        // 配额使用情况（总配额 - 剩余配额）
-        Long quotaUsed = calculateQuotaUsed();
-
         StatisticsVO statistics = StatisticsVO.builder()
                 .todayCount(todayCount)
                 .weekCount(weekCount)
@@ -95,7 +91,6 @@ public class StatisticsServiceImpl implements StatisticsService {
                 .activeUserCount(activeUserCount)
                 .totalUserCount(totalUserCount)
                 .vipUserCount(vipUserCount)
-                .quotaUsed(quotaUsed)
                 .build();
 
         // 存入缓存，1 小时过期
@@ -207,31 +202,6 @@ public class StatisticsServiceImpl implements StatisticsService {
         QueryWrapper queryWrapper = QueryWrapper.create()
                 .eq("userRole", UserConstant.VIP_ROLE);
         return userMapper.selectCountByQuery(queryWrapper);
-    }
-
-    /**
-     * 计算配额使用量
-     */
-    private Long calculateQuotaUsed() {
-        // 配额使用量 = (普通用户数 * 初始配额) - 当前剩余配额总和
-        QueryWrapper normalUserWrapper = QueryWrapper.create()
-                .eq("userRole", UserConstant.DEFAULT_ROLE);
-        
-        try {
-            List<User> normalUsers = userMapper.selectListByQuery(normalUserWrapper);
-            Long normalUserCount = (long) normalUsers.size();
-            
-            // 统计剩余配额总和
-            long remainingQuota = normalUsers.stream()
-                    .mapToInt(user -> user.getQuota() != null ? user.getQuota() : 0)
-                    .sum();
-            
-            return (normalUserCount * UserConstant.DEFAULT_QUOTA) - remainingQuota;
-        } catch (Exception e) {
-            log.warn("计算配额使用量失败", e);
-        }
-        
-        return 0L;
     }
 
     /**

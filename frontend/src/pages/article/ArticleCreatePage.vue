@@ -109,7 +109,7 @@
                 type="primary"
                 size="large"
                 :loading="isCreating"
-                :disabled="!topic.trim() || !hasQuota"
+                :disabled="!topic.trim()"
                 @click="startCreate"
                 class="create-btn"
               >
@@ -118,10 +118,6 @@
                 </template>
                 开始创作
               </a-button>
-              <div v-if="!hasQuota" class="quota-warning">
-                <WarningOutlined />
-                <span>配额已用完，无法创建文章</span>
-              </div>
             </div>
           </div>
           </div>
@@ -258,36 +254,6 @@
 
       <!-- 右侧：辅助面板 -->
       <aside class="sidebar-right">
-        <!-- 配额信息 -->
-        <div v-if="currentPhase === 'INPUT'" class="panel-section quota-section">
-          <h4 class="panel-title">
-            <CrownOutlined />
-            创作配额
-          </h4>
-          <div v-if="isAdmin" class="quota-admin">
-            <span class="quota-badge admin">管理员</span>
-            <span class="quota-text">无限次</span>
-          </div>
-          <div v-else-if="isVip" class="quota-admin">
-            <span class="quota-badge vip">VIP 会员</span>
-            <span class="quota-text">无限次</span>
-          </div>
-          <div v-else class="quota-info">
-            <div class="quota-display">
-              <span class="quota-number" :class="{ 'low': quota <= 1, 'empty': quota === 0 }">{{ quota }}</span>
-              <span class="quota-unit">次</span>
-            </div>
-            <div class="quota-label">剩余可用</div>
-            <a-progress
-              :percent="(quota / 5) * 100"
-              :show-info="false"
-              :stroke-color="quota <= 1 ? '#ff4d4f' : '#22C55E'"
-              size="small"
-              class="quota-progress"
-            />
-          </div>
-        </div>
-
         <!-- 热门选题 -->
         <div v-if="currentPhase === 'INPUT'" class="panel-section">
           <h4 class="panel-title">
@@ -555,13 +521,12 @@ import {
   QuestionCircleOutlined,
   MessageOutlined,
   PictureOutlined,
-  WarningOutlined,
   CrownOutlined,
   FileTextOutlined
 } from '@ant-design/icons-vue'
 import { createArticle, confirmTitle, confirmOutline } from '@/api/articleController'
 import { connectSSE, closeSSE, type SSEMessage } from '@/utils/sse'
-import { isAdmin as checkIsAdmin, isVip as checkIsVip, hasQuota as checkHasQuota } from '@/utils/permission'
+import { isVip as checkIsVip } from '@/utils/permission'
 import { marked } from 'marked'
 import TitleSelectingStage from './components/TitleSelectingStage.vue'
 import OutlineEditingStage from './components/OutlineEditingStage.vue'
@@ -570,11 +535,8 @@ const router = useRouter()
 const route = useRoute()
 const loginUserStore = useLoginUserStore()
 
-// 配额相关计算属性
-const isAdmin = computed(() => checkIsAdmin(loginUserStore.loginUser))
+// 权限相关计算属性
 const isVip = computed(() => checkIsVip(loginUserStore.loginUser))
-const quota = computed(() => loginUserStore.loginUser.quota ?? 0)
-const hasQuota = computed(() => checkHasQuota(loginUserStore.loginUser))
 
 // 智能体步骤（对应后端 6 个步骤）
 const agentSteps = [
@@ -719,11 +681,6 @@ const startCreate = async () => {
     return
   }
 
-  if (!hasQuota.value) {
-    message.error('配额不足，无法创建文章')
-    return
-  }
-
   isCreating.value = true
   currentStep.value = 0
   realtimeLogs.value = []
@@ -743,9 +700,6 @@ const startCreate = async () => {
     taskId.value = newTaskId
     addLog(`任务创建成功，ID: ${newTaskId}`, 'success')
 
-    // 刷新用户信息（更新配额）
-    await loginUserStore.fetchLoginUser()
-
     // 建立 SSE 连接
     addLog('已建立实时连接，开始生成...', 'info')
     eventSource = connectSSE(taskId.value, {
@@ -754,8 +708,15 @@ const startCreate = async () => {
       onComplete: handleSSEComplete,
     })
   } catch (error) {
-    const err = error as Error
-    message.error(err.message || '创建任务失败')
+    const err = error as any
+    const backendMessage = err?.response?.data?.message
+    if (backendMessage) {
+      message.error(backendMessage)
+    } else if (err?.response?.status >= 500) {
+      message.error('创建失败：后端服务异常，请确认服务正常运行后重试')
+    } else {
+      message.error(err?.message || '创建任务失败')
+    }
     isCreating.value = false
   }
 }
@@ -1233,20 +1194,6 @@ onBeforeUnmount(() => {
   }
 }
 
-.quota-warning {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 10px 16px;
-  background: rgba(255, 77, 79, 0.08);
-  border: 1px solid rgba(255, 77, 79, 0.2);
-  border-radius: var(--radius-md);
-  color: #ff4d4f;
-  font-size: 13px;
-}
-
 /* 文章风格选择 */
 .style-section {
   padding: 16px;
@@ -1585,84 +1532,6 @@ onBeforeUnmount(() => {
   font-weight: 600;
   color: var(--color-text);
   margin: 0 0 16px;
-}
-
-/* 配额信息样式 */
-.quota-section {
-  background: linear-gradient(135deg, rgba(34, 197, 94, 0.05) 0%, rgba(34, 197, 94, 0.02) 100%);
-  border-radius: var(--radius-lg);
-  padding: 16px !important;
-  margin: -8px -8px 12px -8px;
-}
-
-.quota-admin {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.quota-badge {
-  padding: 4px 10px;
-  border-radius: var(--radius-full);
-  font-size: 12px;
-  font-weight: 600;
-
-  &.admin {
-    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
-    color: white;
-  }
-
-  &.vip {
-    background: var(--gradient-primary);
-    color: white;
-  }
-}
-
-.quota-text {
-  font-size: 14px;
-  color: var(--color-text-secondary);
-}
-
-.quota-info {
-  text-align: center;
-}
-
-.quota-display {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 4px;
-}
-
-.quota-number {
-  font-size: 36px;
-  font-weight: 700;
-  color: var(--color-primary);
-  line-height: 1;
-
-  &.low {
-    color: #faad14;
-  }
-
-  &.empty {
-    color: #ff4d4f;
-  }
-}
-
-.quota-unit {
-  font-size: 14px;
-  color: var(--color-text-muted);
-}
-
-.quota-label {
-  font-size: 12px;
-  color: var(--color-text-muted);
-  margin: 4px 0 12px;
-}
-
-.quota-progress {
-  max-width: 120px;
-  margin: 0 auto;
 }
 
 /* 热门选题 */

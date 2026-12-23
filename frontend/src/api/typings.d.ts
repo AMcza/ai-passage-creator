@@ -202,7 +202,6 @@ declare namespace API {
     userAvatar?: string
     userProfile?: string
     userRole?: string
-    quota?: number
     vipTime?: string
     createTime?: string
     updateTime?: string
@@ -272,7 +271,6 @@ declare namespace API {
     activeUserCount?: number
     totalUserCount?: number
     vipUserCount?: number
-    quotaUsed?: number
   }
 
   type TitleOption = {
@@ -288,7 +286,6 @@ declare namespace API {
     userAvatar?: string
     userProfile?: string
     userRole?: string
-    quota?: number
     vipTime?: string
     editTime?: string
     createTime?: string

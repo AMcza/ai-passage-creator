@@ -9,6 +9,3 @@ export const USER_ROLE_VIP = 'vip'
 
 // 默认值
 export const DEFAULT_USERNAME = '未登录'
-
-// 配额
-export const DEFAULT_QUOTA = 5

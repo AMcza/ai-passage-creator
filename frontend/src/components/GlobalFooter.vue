@@ -2,14 +2,7 @@
   <a-layout-footer class="footer">
     <div class="footer-content">
       <p class="copyright">
-        <a
-          href="https://www.codefather.cn"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="author-link"
-        >
-          编程导航原创项目
-        </a>
+        <span class="author-name">湖北工程学院 黄太平</span>
       </p>
     </div>
   </a-layout-footer>
@@ -39,12 +32,7 @@
   font-size: 13px;
 }
 
-.author-link {
+.author-name {
   color: var(--color-text-muted);
-  transition: color var(--transition-fast);
-}
-
-.author-link:hover {
-  color: var(--color-text);
 }
 </style>
